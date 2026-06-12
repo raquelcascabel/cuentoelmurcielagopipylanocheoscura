@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El murciélago Pip y la noche oscura</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Germania+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        
+        body, p, li, span {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 400;
+            line-height: 1.8;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Germania One', serif;
+            font-weight: 400;
+            margin: 0 0 20px 0;
+            text-align: center;
+        }
+
+        h1 { font-size: clamp(48px, 8vw, 72px); }
+        h2 { font-size: clamp(38px, 5.5vw, 48px); }
+        h3 { font-size: clamp(35px, 4.5vw, 40px); }
+        p { font-size: clamp(35px, 4vw, 38px); text-align: center; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        #story-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .block {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out;
+            z-index: 1;
+        }
+
+        .block.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 2;
+        }
+
+        .cartel-bg {
+            background-color: #f2e6d0;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4), rgba(0,0,0,0.05)),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='paper-grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.07 0'/%3E%3CfeComposite operator='in' in2='SourceGraphic'/%3E%3C/filter%3E%3Crect width='100' height='100' fill='%23f2e6d0'/%3E%3Crect width='100' height='100' fill='%23000' filter='url(%23paper-grain)'/%3E%3C/svg%3E");
+            color: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .cartel-content {
+            max-width: 800px;
+            transition: opacity 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cartel-content.attenuated {
+            opacity: 0.15;
+        }
+
+        .video-container {
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: filter 0.5s ease;
+        }
+
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 50px;
+            z-index: 10;
+        }
+
+        .ui-layer * {
+            pointer-events: auto;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff9d00, #ff5100);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 81, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: #2b2b2b;
+            color: #e0e0e0;
+            border: 1px solid #444;
+        }
+
+        .btn-secondary:hover {
+            background: #404040;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ESTILO MAQUETADO COMO CALL TO ACTION INTERACTIVO */
+        .btn-cta {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0, 114, 255, 0.4);
+            animation: pulse-cta 2.5s infinite;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 198, 255, 0.6);
+            background: linear-gradient(135deg, #00d2ff, #0082ff);
+        }
+
+        @keyframes pulse-cta {
+            0% { transform: scale(1); box-shadow: 0 4px 20px rgba(0, 114, 255, 0.4); }
+            50% { transform: scale(1.04); box-shadow: 0 8px 30px rgba(0, 198, 255, 0.7); }
+            100% { transform: scale(1); box-shadow: 0 4px 20px rgba(0, 114, 255, 0.4); }
+        }
+
+        .btn-danger {
+            background: #2b2b2b;
+            color: #e0e0e0;
+            border: 1px solid #444;
+        }
+
+        .btn-danger:hover {
+            background: #cd1a1a;
+            color: white;
+            border-color: #cd1a1a;
+        }
+
+        .btn-danger.active-off {
+            background: #cd1a1a;
+            color: white;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .portada-btn-container {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: none;
+        }
+
+        .portada-btn-container.visible {
+            display: block;
+        }
+
+        .btn-xl {
+            font-size: 28px;
+            padding: 22px 56px;
+            animation: pulse 2s infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 4px 15px rgba(255,81,0,0.3); }
+            50% { transform: scale(1.1); box-shadow: 0 8px 30px rgba(255,81,0,0.6); }
+            100% { transform: scale(1); box-shadow: 0 4px 15px rgba(255,81,0,0.3); }
+        }
+
+        #progress-bar-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            z-index: 100;
+            cursor: pointer;
+        }
+
+        #progress-bar-container:hover {
+            height: 16px;
+            transition: height 0.2s ease;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #1a5c2a, #2d8a45);
+            transition: width 0.4s ease-out;
+            position: relative;
+            pointer-events: none;
+        }
+
+        #progress-cursor {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 6px rgba(45,138,69,0.8), 0 0 12px rgba(26,92,42,0.5);
+            cursor: grab;
+            pointer-events: auto;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            left: 0%;
+            z-index: 101;
+        }
+
+        #progress-cursor:active {
+            cursor: grabbing;
+            transform: translate(-50%, -50%) scale(1.3);
+            box-shadow: 0 0 10px rgba(45,138,69,1), 0 0 20px rgba(26,92,42,0.8);
+        }
+
+        /* BOTÓN ALTAVOZ */
+        #sound-toggle {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 200;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 38px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+            backdrop-filter: blur(4px);
+            animation: blink-once 0.5s ease 1s 2 alternate;
+        }
+
+        @keyframes blink-once {
+            0%   { opacity: 1; }
+            100% { opacity: 0.1; }
+        }
+
+        #sound-toggle:hover {
+            background: rgba(0,0,0,0.75);
+        }
+
+        #sound-toggle .muted-x {
+            display: none;
+            position: absolute;
+            font-size: 32px;
+            font-weight: 700;
+            color: #ff4444;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        #sound-toggle.muted .muted-x {
+            display: block;
+        }
+
+        #sound-toggle.muted {
+            opacity: 0.6;
+        }
+
+        /* TOOLTIP DEL ALTAVOZ */
+        #sound-tooltip {
+            position: absolute;
+            bottom: 80px;
+            right: 16px;
+            z-index: 201;
+            background: rgba(0,0,0,0.75);
+            color: #f2e6d0;
+            font-family: 'Nunito', sans-serif;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        #sound-tooltip.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #sound-tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: 18px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid rgba(0,0,0,0.75);
+        }
+        .creditos-bg {
+            background: #0a0a0f;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .creditos-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(0, 110, 180, 0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(255, 100, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .creditos-content {
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1.2s ease forwards 0.3s;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .creditos-titulo {
+            font-family: 'Germania One', serif;
+            font-size: clamp(22px, 4vw, 36px);
+            color: #f2e6d0;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .creditos-subtitulo {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(13px, 1.8vw, 16px);
+            color: rgba(242, 230, 208, 0.45);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 48px;
+        }
+
+        .creditos-separador {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(242,230,208,0.3), transparent);
+            margin: 0 auto 40px;
+        }
+
+        .creditos-rol {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(10px, 1.4vw, 13px);
+            color: rgba(242, 230, 208, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+
+        .creditos-nombre {
+            font-family: 'Germania One', serif;
+            font-size: clamp(28px, 5vw, 48px);
+            color: #f2e6d0;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+        }
+
+        .creditos-web {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(13px, 1.6vw, 15px);
+            color: rgba(242, 230, 208, 0.5);
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .creditos-web a {
+            color: rgba(255, 157, 0, 0.8);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .creditos-web a:hover {
+            color: #ff9d00;
+        }
+
+        .creditos-anno {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(12px, 1.4vw, 14px);
+            color: rgba(242, 230, 208, 0.25);
+            letter-spacing: 3px;
+            margin-top: 48px;
+            text-transform: uppercase;
+        }
+
+        .creditos-herramientas {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(11px, 1.3vw, 13px);
+            color: rgba(242, 230, 208, 0.2);
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+
+        .creditos-btns {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+        <div id="progress-cursor"></div>
+    </div>
+
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1781080602/Pip_y_la_noche_cowv6i.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="portada-music" loop preload="auto">
+        <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1781082482/Tiny_Star_Lanterns_jvl06a.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="story-container">
+
+        <button id="sound-toggle" class="muted" onclick="toggleSound()"
+            onmouseenter="document.getElementById('sound-toggle').classList.add('visible')"
+            onmouseleave="document.getElementById('sound-toggle').classList.remove('visible')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+            </svg>
+            <span class="muted-x">✕</span>
+        </button>
+        <div id="sound-tooltip">Activa el audio para una mejor experiencia</div>
+
+        <div class="block active" id="block-0" data-type="portada">
+            <div class="video-container">
+                <video id="video-0" playsinline muted preload="auto">
+                    <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1780663838/nueva_portada_cuento_sin_logo_qopxjl.mp4" type="video/mp4">
+                </video>
+                <div class="portada-btn-container" id="portada-controls">
+                    <button class="btn btn-primary btn-xl" onclick="nextBlock()">Comenzar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="block" id="block-1" data-type="video">
+            <div class="video-container">
+                <video id="video-1" playsinline muted preload="auto">
+                    <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1780053866/vidu-video-3313114522430211_processed_xmsyc8.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="block cartel-bg" id="block-2" data-type="cartel">
+            <div class="cartel-content" id="cartel-content-2">
+                <h1>Pip tiene miedo de la oscuridad.</h1>
+                <h2>¿Quieres ayudarle?</h2>
+                <div class="controls-row">
+                    <button class="btn btn-primary" onclick="nextBlock()">Enciende la luz</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="block" id="block-3" data-type="video">
+            <div class="video-container">
+                <video id="video-3" playsinline muted preload="auto">
+                    <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1780574997/video2_sin_logo_1_iuffgf.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="block cartel-bg" id="block-4" data-type="cartel">
+            <div class="cartel-content" id="cartel-content-4">
+                <h1>¡Pip ya no tiene miedo!</h1>
+                <h2>Pero con tanto alboroto, ha despertado a la luciérnaga Luc.</h2>
+                <div class="controls-row">
+                    <button class="btn btn-primary" onclick="nextBlock()">Siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="block" id="block-5" data-type="video">
+            <div class="video-container">
+                <video id="video-5" playsinline muted preload="auto">
+                    <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1780422344/video3_ga4b2m.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="block cartel-bg" id="block-6" data-type="cartel">
+            <div class="cartel-content" id="cartel-content-6">
+                <h1>Luc está mirando el bosque y parece asustado.</h1>
+                <h2>«¿Pip, por qué está todo tan oscuro?»</h2>
+                <div class="controls-row">
+                    <button class="btn btn-primary" onclick="nextBlock()">Siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="block" id="block-7" data-type="video">
+            <div class="video-container">
+                <video id="video-7" playsinline muted preload="auto">
+                    <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/w_1920/v1780573452/video4_sin_logo__4K_mgxycf.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="block cartel-bg" id="block-8" data-type="cartel">
+            <div class="cartel-content" id="cartel-content-8">
+                <h1>¡¿DÓNDE ESTÁ LA LUNA?!</h1>
+                <h2>Tenemos que recuperarla.</h2>
+                <div class="controls-row">
+                    <button class="btn btn-primary" onclick="nextBlock()">¡Rápido! ¡Enciende la luna!</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="block" id="block-9" data-type="video">
+            <div class="video-container">
+                <video id="video-9" playsinline muted preload="auto">
+                    <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1780488128/video5a_sin_logo_uq19dg.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="block cartel-bg" id="block-intermedio" data-type="cartel">
+            <div class="cartel-content" id="cartel-content-intermedio">
+                <h1>La luna brilla de nuevo y todo el bosque duerme tranquilo.</h1>
+                <h2>¡Gracias por ayudar a Pip y a Luc!</h2>
+                <div class="controls-row">
+                    <button class="btn btn-primary" onclick="nextBlock()">Siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="block" id="block-10" data-type="video">
+            <div class="video-container">
+                <video id="video-10" playsinline muted preload="auto">
+                    <source src="https://res.cloudinary.com/dfaijs7v3/video/upload/q_auto:best/vc_auto/v1780476825/video5_sin_logo_supsem.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="block creditos-bg" id="block-creditos" data-type="cartel">
+            <div class="creditos-content">
+                <div class="creditos-titulo">El murciélago Pip y la noche oscura</div>
+                <div class="creditos-subtitulo">Cuento interactivo</div>
+                <div class="creditos-separador"></div>
+                <div class="creditos-rol">Concepto, ilustración y desarrollo</div>
+                <div class="creditos-nombre">Raquel Bello Patricio</div>
+                <div class="creditos-web"><a href="https://raquelbello.studio" target="_blank">raquelbello.studio</a></div>
+                <div class="creditos-web"><a href="mailto:raquel.bello.patricio@gmail.com">raquel.bello.patricio@gmail.com</a></div>
+                <div class="creditos-anno">© 2025</div>
+                <div class="creditos-herramientas">Ilustración digital · Animación IA (Vidu) · HTML / CSS / JS</div>
+                <div class="creditos-btns">
+                    <button class="btn btn-secondary" onclick="restartStory()">Ver de nuevo</button>
+                    <a href="https://drive.google.com/file/d/1_ka-Bh21qERPkxrI7FXb_d9jQdCKoBNE/view?usp=sharing" target="_blank" class="btn btn-cta">descarga cuadernillo de actividades</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const blocks = document.querySelectorAll('.block');
+        let currentIdx = 0;
+        const totalBlocks = blocks.length;
+
+        // Duración del freeze del último fotograma: 10 frames a 25fps ≈ 400ms
+        const FREEZE_MS = 400;
+
+        // ID del bloque de créditos
+        const CREDITOS_ID = 'block-creditos';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateProgressBar();
+            setupPortada();
+            setupVideoListeners();
+            setupProgressBarInteraction();
+        });
+
+        // --- ESTADO DE SONIDO ---
+        let soundEnabled = false;
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            const portadaMusic = document.getElementById('portada-music');
+            const bgMusic = document.getElementById('bg-music');
+
+            if (soundEnabled) {
+                btn.classList.remove('muted');
+                // Si estamos en portada, arranca la música de portada
+                if (currentIdx === 0) {
+                    portadaMusic.volume = 0.35;
+                    portadaMusic.play().catch(() => {});
+                } else {
+                    // Si ya pasamos la portada, arranca la música de cuento
+                    bgMusic.volume = 0.3;
+                    bgMusic.play().catch(() => {});
+                }
+            } else {
+                btn.classList.add('muted');
+                portadaMusic.pause();
+                bgMusic.pause();
+            }
+        }
+
+        // --- PORTADA ---
+        function setupPortada() {
+            const portadaVideo = document.getElementById('video-0');
+            const portadaControls = document.getElementById('portada-controls');
+            portadaVideo.play().catch(() => {});
+            portadaVideo.addEventListener('ended', () => portadaControls.classList.add('visible'));
+            setTimeout(() => portadaControls.classList.add('visible'), 3000);
+        }
+
+        function startMusic() {
+            const portadaMusic = document.getElementById('portada-music');
+            const bgMusic = document.getElementById('bg-music');
+
+            if (!soundEnabled) return;
+
+            // Fade out música de portada
+            if (!portadaMusic.paused) {
+                const steps = 30;
+                const duration = 800;
+                const interval = duration / steps;
+                const decrement = portadaMusic.volume / steps;
+                const fade = setInterval(() => {
+                    if (portadaMusic.volume > decrement) {
+                        portadaMusic.volume = Math.max(0, portadaMusic.volume - decrement);
+                    } else {
+                        portadaMusic.volume = 0;
+                        portadaMusic.pause();
+                        clearInterval(fade);
+                        // Arranca música del cuento tras el fade
+                        bgMusic.volume = 0.3;
+                        bgMusic.play().catch(() => {});
+                    }
+                }, interval);
+            } else {
+                bgMusic.volume = 0.3;
+                bgMusic.play().catch(() => {});
+            }
+        }
+
+        function fadeOutMusic(duration = 3000) {
+            const music = document.getElementById('bg-music');
+            if (!music || music.paused) return;
+            const startVolume = music.volume;
+            const steps = 60;
+            const interval = duration / steps;
+            const decrement = startVolume / steps;
+            const fade = setInterval(() => {
+                if (music.volume > decrement) {
+                    music.volume = Math.max(0, music.volume - decrement);
+                } else {
+                    music.volume = 0;
+                    music.pause();
+                    clearInterval(fade);
+                }
+            }, interval);
+        }
+
+        // --- LISTENERS DE VÍDEO CON FREEZE ---
+        function setupVideoListeners() {
+            blocks.forEach((block) => {
+                if (block.dataset.type === 'video') {
+                    const video = block.querySelector('video');
+                    if (video) {
+                        video.loop = false;
+                        video.addEventListener('ended', () => {
+                            // Congelar último fotograma FREEZE_MS antes de avanzar
+                            setTimeout(() => {
+                                nextBlock();
+                            }, FREEZE_MS);
+                        });
+                    }
+                }
+            });
+        }
+
+        // --- NAVEGACIÓN ---
+        function nextBlock() {
+            if (currentIdx < totalBlocks - 1) {
+                if (currentIdx === 0) startMusic();
+                leaveCurrentBlock();
+                currentIdx++;
+                enterNewBlock();
+                updateProgressBar();
+            }
+        }
+
+        function goToBlock(idx) {
+            if (idx === currentIdx) return;
+            if (currentIdx === 0) startMusic();
+            leaveCurrentBlock();
+            currentIdx = idx;
+            enterNewBlock();
+            updateProgressBar();
+        }
+
+        function leaveCurrentBlock() {
+            const currentBlock = blocks[currentIdx];
+            currentBlock.classList.remove('active');
+            if (currentBlock.dataset.type === 'video' || currentBlock.dataset.type === 'portada') {
+                const video = currentBlock.querySelector('video');
+                if (video) {
+                    video.pause();
+                    // No reseteamos currentTime para mantener el último fotograma
+                    // durante la transición. Se resetea al volver a este bloque.
+                }
+            }
+            if (currentBlock.dataset.type === 'cartel') {
+                const content = currentBlock.querySelector('.cartel-content');
+                if (content) content.classList.remove('attenuated');
+            }
+            const offBtn = currentBlock.querySelector('.btn-danger');
+            if (offBtn) offBtn.classList.remove('active-off');
+        }
+
+        function enterNewBlock() {
+            const newBlock = blocks[currentIdx];
+            newBlock.classList.add('active');
+            if (newBlock.id === CREDITOS_ID) {
+                fadeOutMusic(3000);
+            }
+            if (newBlock.dataset.type === 'video') {
+                const video = newBlock.querySelector('video');
+                if (video) {
+                    video.currentTime = 0;
+                    video.play().catch(() => {});
+                }
+            }
+        }
+
+        // --- BARRA DE PROGRESO INTERACTIVA ---
+        function setupProgressBarInteraction() {
+            const container = document.getElementById('progress-bar-container');
+            const cursor = document.getElementById('progress-cursor');
+            let isDragging = false;
+
+            function posToBlock(clientX) {
+                const rect = container.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                return Math.round(ratio * (totalBlocks - 1));
+            }
+
+            function updateCursorFromX(clientX) {
+                const rect = container.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                cursor.style.left = (ratio * 100) + '%';
+            }
+
+            // Clic en la barra
+            container.addEventListener('click', (e) => {
+                if (e.target === cursor) return;
+                const idx = posToBlock(e.clientX);
+                goToBlock(idx);
+            });
+
+            // Inicio de arrastre en el cursor
+            cursor.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                updateCursorFromX(e.clientX);
+            });
+
+            document.addEventListener('mouseup', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                const idx = posToBlock(e.clientX);
+                goToBlock(idx);
+            });
+
+            // Touch support
+            cursor.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                e.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                updateCursorFromX(e.touches[0].clientX);
+            });
+
+            document.addEventListener('touchend', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                const idx = posToBlock(e.changedTouches[0].clientX);
+                goToBlock(idx);
+            });
+        }
+
+        // --- BARRA DE PROGRESO VISUAL ---
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progress-bar');
+            const cursor = document.getElementById('progress-cursor');
+            const pct = (currentIdx / (totalBlocks - 1)) * 100;
+            progressBar.style.width = pct + '%';
+            cursor.style.left = pct + '%';
+        }
+
+        // --- BOTÓN PARAR ---
+        function toggleOff() {
+            const currentBlock = blocks[currentIdx];
+            const offButton = currentBlock.querySelector('.btn-danger');
+            if (currentBlock.dataset.type === 'cartel') {
+                const content = currentBlock.querySelector('.cartel-content');
+                if (content) {
+                    content.classList.toggle('attenuated');
+                    if (offButton) {
+                        offButton.classList.toggle('active-off', content.classList.contains('attenuated'));
+                    }
+                }
+            }
+        }
+
+        // --- REINICIO ---
+        function restartStory() {
+            // Parar música del cuento
+            const bgMusic = document.getElementById('bg-music');
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            bgMusic.volume = 0.3;
+
+            leaveCurrentBlock();
+            currentIdx = 0;
+            updateProgressBar();
+            const portadaBlock = blocks[0];
+            portadaBlock.classList.add('active');
+            const portadaVideo = document.getElementById('video-0');
+            portadaVideo.currentTime = 0;
+            portadaVideo.muted = true;
+            portadaVideo.play().catch(() => {});
+
+            // Arrancar música de portada si el sonido está activado
+            if (soundEnabled) {
+                const portadaMusic = document.getElementById('portada-music');
+                portadaMusic.currentTime = 0;
+                portadaMusic.volume = 0.35;
+                portadaMusic.play().catch(() => {});
+            }
+        }
+    </script>
+</body>
+</html>
